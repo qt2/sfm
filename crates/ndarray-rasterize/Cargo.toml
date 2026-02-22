@@ -5,4 +5,4 @@ edition = "2024"
 
 [dependencies]
 glam = { version = "0.32.0" }
-ndarray = "0.17.2"
+ndarray = "*"

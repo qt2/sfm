@@ -4,3 +4,7 @@ pub struct Simulator {
     pub field: Field,
     pub pedestrians: Vec<Pedestrian>,
 }
+
+impl Simulator {
+    pub fn tick(&mut self) {}
+}

@@ -53,10 +53,12 @@ pub fn rasterize_rect<T: Clone>(array: &mut ArrayRef2<T>, min: Vec2, max: Vec2, 
         return;
     }
 
+    // Cell (col, row) covers [col, col+1) x [row, row+1).
+    // Overlaps with [min, max] if col < max.x AND col+1 > min.x (and same for y).
     let col_start = min.x.floor() as isize;
-    let col_end = max.x.ceil() as isize;
+    let col_end = max.x.ceil() as isize - 1;
     let row_start = min.y.floor() as isize;
-    let row_end = max.y.ceil() as isize;
+    let row_end = max.y.ceil() as isize - 1;
 
     if col_end < 0 || col_start >= ncols || row_end < 0 || row_start >= nrows {
         return;
@@ -102,8 +104,14 @@ pub fn rasterize_circle<T: Clone>(array: &mut ArrayRef2<T>, center: Vec2, radius
 
     for row in row_min..=row_max {
         for col in col_min..=col_max {
-            let px = Vec2::new(col as f32, row as f32);
-            if px.distance(center) <= radius {
+            // Minimum distance from cell rectangle [col, col+1) x [row, row+1) to center.
+            let dx = (col as f32 - center.x)
+                .max(center.x - (col as f32 + 1.0))
+                .max(0.0);
+            let dy = (row as f32 - center.y)
+                .max(center.y - (row as f32 + 1.0))
+                .max(0.0);
+            if dx * dx + dy * dy <= radius * radius {
                 array[[row, col]] = value.clone();
             }
         }
@@ -132,7 +140,7 @@ pub fn rasterize_polygon<T: Clone>(array: &mut ArrayRef2<T>, vertices: Vec<Vec2>
         .fold(f32::NEG_INFINITY, f32::max);
 
     let row_min = (y_min.floor() as isize).max(0) as usize;
-    let row_max = (y_max.ceil() as isize).min(nrows as isize - 1) as usize;
+    let row_max = (y_max.ceil() as isize - 1).min(nrows as isize - 1) as usize;
 
     let n = vertices.len();
 
@@ -165,7 +173,7 @@ pub fn rasterize_polygon<T: Clone>(array: &mut ArrayRef2<T>, vertices: Vec<Vec2>
         for chunk in intersections.chunks(2) {
             if chunk.len() == 2 {
                 let col_min = (chunk[0].floor() as isize).max(0) as usize;
-                let col_max = (chunk[1].ceil() as isize).min(ncols as isize - 1) as usize;
+                let col_max = (chunk[1].ceil() as isize - 1).min(ncols as isize - 1) as usize;
                 for col in col_min..=col_max {
                     array[[row, col]] = value.clone();
                 }
@@ -193,6 +201,14 @@ mod tests {
     fn test_rasterize_rect() {
         let mut array = Array2::from_elem((9, 9), 0);
         rasterize_rect(&mut array, vec2(0.8, 2.0), vec2(3.0, 4.4), 1);
+
+        dbg!(&array);
+    }
+
+    #[test]
+    fn test_rasterize_circle() {
+        let mut array = Array2::from_elem((9, 9), 0);
+        rasterize_circle(&mut array, vec2(5.0, 4.0), 3.0, 1);
 
         dbg!(&array);
     }
