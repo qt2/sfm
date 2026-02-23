@@ -17,7 +17,7 @@ impl Default for VisualizerConfig {
     fn default() -> Self {
         VisualizerConfig {
             scale_factor: 4.0,
-            playback_speed: 4.0,
+            playback_speed: 2.0,
         }
     }
 }

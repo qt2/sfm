@@ -24,6 +24,11 @@ impl Simulator {
         }
     }
 
+    /// フィールドデータを更新
+    pub fn set_field(&mut self, field: Field) {
+        self.field = field;
+    }
+
     /// 歩行者を生成
     pub fn spawn_pedestrian(&mut self, spec: PedestrianSpawnSpec) -> u32 {
         let id = self.pedestrian_counter;
@@ -91,7 +96,7 @@ impl Simulator {
                 // 次フレームの速度と位置の計算
                 let sum_force = destination_force + pedestrian_force + obstacle_force;
                 let previous_velocity = p.velocity;
-                let velocity = p.velocity + sum_force * TIME_STEP;
+                let velocity = (p.velocity + sum_force * TIME_STEP).clamp_length_max(p.max_speed);
                 let position = p.position + 0.5 * (previous_velocity + velocity) * TIME_STEP;
 
                 PedestrianUpdate { position, velocity }
