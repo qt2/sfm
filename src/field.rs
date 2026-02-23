@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 
 use glam::{Vec2, Vec2Swizzles};
-use ndarray::{Array2, ArrayRef2};
+use ndarray::Array2;
 
-use crate::simulator::{
+use crate::{
     shape::Shape,
     utils::{filters::sobel_filter, fmm, interpolate::bilinear_interpolate},
 };
@@ -82,6 +82,7 @@ impl FieldBuilder {
             dimension: self.dimension,
             obstacle_distance_map,
             waypoint_distance_maps,
+            unique_id: rand::random(),
         }
     }
 }
@@ -94,21 +95,19 @@ pub struct Field {
     pub dimension: (usize, usize),
     pub obstacle_distance_map: Array2<f32>,
     pub waypoint_distance_maps: BTreeMap<u32, Array2<f32>>,
+    pub(crate) unique_id: u64,
 }
 
 impl Field {
     /// 最も近い障害物までの距離を取得
     pub fn distance_to_nearest_obstacle(&self, coord: Vec2) -> f32 {
-        bilinear_interpolate(
-            &self.obstacle_distance_map.view(),
-            coord / self.grid_spacing,
-        )
+        bilinear_interpolate(&self.obstacle_distance_map, coord / self.grid_spacing)
     }
 
     /// 指定した座標から目的地までの距離を取得
     pub fn distance_to_waypoint(&self, waypoint_id: u32, coord: Vec2) -> f32 {
         let map = &self.waypoint_distance_maps[&waypoint_id];
-        bilinear_interpolate(&map.view(), coord / self.grid_spacing)
+        bilinear_interpolate(&map, coord / self.grid_spacing)
     }
 
     /// 障害物からの距離の勾配を取得

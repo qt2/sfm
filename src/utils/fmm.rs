@@ -2,7 +2,7 @@ use std::collections::BinaryHeap;
 
 use ndarray::{Array2, ArrayRef2};
 
-use crate::simulator::field::UNSET;
+use crate::field::UNSET;
 
 struct Cell {
     u: f32,

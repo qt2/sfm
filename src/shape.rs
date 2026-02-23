@@ -1,6 +1,7 @@
 use glam::Vec2;
 use ndarray::Array2;
-use ndarray_rasterize::*;
+
+use crate::utils::rasterize::*;
 
 /// 塗りつぶし形状トレイト
 pub trait Shape {
@@ -42,7 +43,12 @@ impl Rect {
 
 impl Shape for Rect {
     fn rasterize<T: Clone>(&self, array: &mut Array2<T>, value: T, grid_spacing: f32) {
-        rasterize_rect(array, self.min / grid_spacing, self.max / grid_spacing, value);
+        rasterize_rect(
+            array,
+            self.min / grid_spacing,
+            self.max / grid_spacing,
+            value,
+        );
     }
 }
 

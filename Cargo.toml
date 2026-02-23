@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/*"]
+members = ["."]
 
 [package]
 name = "sfm"
@@ -7,6 +7,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+chrono = "0.4.43"
 glam = { version = "0.32.0", features = ["rand"] }
 image = { version = "0.25.9", default-features = false, features = [
     "gif",
@@ -14,5 +15,9 @@ image = { version = "0.25.9", default-features = false, features = [
 ] }
 imageproc = { version = "0.26.0", default-features = false }
 ndarray = "0.17.2"
-ndarray-rasterize = { path = "crates/ndarray-rasterize" }
+# ndarray-rasterize = { path = "crates/ndarray-rasterize" }
 rand = "0.10.0"
+rand_distr = "0.6.0"
+
+[profile.dev]
+opt-level = 1
