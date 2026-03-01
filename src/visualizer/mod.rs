@@ -93,6 +93,27 @@ impl Visualizer {
         // 白背景で初期化
         let mut img = RgbImage::from_pixel(width, height, Rgb([255u8, 255u8, 255u8]));
 
+        // 目的地セル (distance == 0.0) を指定色で描画
+        for (id, waypoint_map) in &field.waypoint_distance_maps {
+            if let Some(Some(color)) = field.waypoint_colors.get(id) {
+                for row in 0..rows {
+                    for col in 0..cols {
+                        if waypoint_map[(row, col)] == 0.0 {
+                            let x0 = (col as f64 * scale) as u32;
+                            let y0 = (row as f64 * scale) as u32;
+                            let x1 = ((col + 1) as f64 * scale) as u32;
+                            let y1 = ((row + 1) as f64 * scale) as u32;
+                            for y in y0..y1.min(height) {
+                                for x in x0..x1.min(width) {
+                                    img.put_pixel(x, y, *color);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // 障害物セル (distance == 0.0) を灰色で描画
         for row in 0..rows {
             for col in 0..cols {

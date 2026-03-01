@@ -17,8 +17,8 @@ fn prepare_field() -> Field {
     builder.add_obstacle(Rect::new(vec2(0.0, 4.0), vec2(20.0, 5.0)));
 
     // 目的地の配置
-    builder.add_waypoint(0, Line::new(vec2(1.0, 1.0), vec2(1.0, 4.0)));
-    builder.add_waypoint(1, Line::new(vec2(19.0, 1.0), vec2(19.0, 4.0)));
+    builder.add_waypoint(0, Line::new(vec2(1.0, 1.0), vec2(1.0, 4.0)), Some(Rgb([0, 0, 255])));
+    builder.add_waypoint(1, Line::new(vec2(19.0, 1.0), vec2(19.0, 4.0)), Some(Rgb([255, 0, 0])));
 
     builder.build()
 }

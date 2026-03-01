@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use glam::{Vec2, Vec2Swizzles};
+use image::Rgb;
 use ndarray::Array2;
 
 use crate::{
@@ -17,6 +18,7 @@ pub struct FieldBuilder {
     dimension: (usize, usize),
     obstacle_map: Array2<bool>,
     waypoint_maps: BTreeMap<u32, Array2<f32>>,
+    waypoint_colors: BTreeMap<u32, Option<Rgb<u8>>>,
 }
 
 impl FieldBuilder {
@@ -32,6 +34,7 @@ impl FieldBuilder {
             dimension,
             obstacle_map,
             waypoint_maps: BTreeMap::new(),
+            waypoint_colors: BTreeMap::new(),
         }
     }
 
@@ -42,11 +45,12 @@ impl FieldBuilder {
 
     /// 目的地を追加
     ///
-    /// `id` には各目的地ごとに固有のIDを設定します。
-    pub fn add_waypoint(&mut self, id: u32, shape: impl Shape) {
+    /// `id` には各目的地ごとに固有のIDを設定します。`color` には可視化時の色を指定します。
+    pub fn add_waypoint(&mut self, id: u32, shape: impl Shape, color: Option<Rgb<u8>>) {
         let mut map = Array2::from_elem(self.dimension, UNSET);
         shape.rasterize(&mut map, 0.0, self.grid_spacing);
         self.waypoint_maps.insert(id, map);
+        self.waypoint_colors.insert(id, color);
     }
 
     /// フィールドをビルド
@@ -61,7 +65,7 @@ impl FieldBuilder {
             &Array2::from_elem(self.dimension, self.grid_spacing),
         );
 
-        let fm2_margin = 0.5;
+        let fm2_margin = 1.0;
         let slowness_map = obstacle_distance_map.map(|&distance| {
             if distance <= 0.0 {
                 f32::INFINITY
@@ -82,6 +86,7 @@ impl FieldBuilder {
             dimension: self.dimension,
             obstacle_distance_map,
             waypoint_distance_maps,
+            waypoint_colors: self.waypoint_colors,
             unique_id: rand::random(),
         }
     }
@@ -95,6 +100,7 @@ pub struct Field {
     pub dimension: (usize, usize),
     pub obstacle_distance_map: Array2<f32>,
     pub waypoint_distance_maps: BTreeMap<u32, Array2<f32>>,
+    pub waypoint_colors: BTreeMap<u32, Option<Rgb<u8>>>,
     pub(crate) unique_id: u64,
 }
 
